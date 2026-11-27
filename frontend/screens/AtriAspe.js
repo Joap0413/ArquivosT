@@ -9,81 +9,170 @@ import {
 } from 'react-native';
 import { useState } from 'react';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 const styles = StyleSheet.create({
   geral: {
     flex: 1,
     backgroundColor: '#030b04',
   },
-  botao: {
-    backgroundColor: '#081d18',
-    width: 32,
-    height: 32,
-    borderRadius: 5,
-    alignItems: 'center',
+
+  conteudo: {
+    flexGrow: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#0d2e26',
   },
+
+  cabecalho: {
+    marginBottom: 12,
+  },
+
+  subtitulo: {
+    fontSize: 13,
+    color: '#a9c0b2',
+    marginTop: 4,
+  },
+
   container: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'flex-start',
     flexWrap: 'wrap',
-    gap: 16,
-    padding: 16,
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    gap: 14,
+    width: '100%',
+    maxWidth: 1000,
+    alignSelf: 'center',
   },
+
   card1: {
-    width: '40%',
+    flex: 2,
+    minWidth: 290,
     backgroundColor: '#081d18',
-    marginLeft: '5%',
-    marginTop: 10,
-    padding: 10,
-    borderWidth: 2,
-    borderColor: '#0d2e26',
-    borderRadius: 5,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#285344',
+    borderRadius: 12,
   },
+
   card2: {
+    flex: 1,
+    minWidth: 220,
     backgroundColor: '#081d18',
-    marginLeft: '5%',
-    marginTop: 10,
-    padding: 10,
-    borderWidth: 2,
-    borderColor: '#0d2e26',
-    borderRadius: 5,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#285344',
+    borderRadius: 12,
+    justifyContent: 'center',
   },
-  texto1: {
+
+  tituloCard: {
+    fontSize: 17,
     fontWeight: 'bold',
     color: '#fffaf2',
+    marginBottom: 14,
   },
-  texto2: {
-    color: '#fffaf2',
-  },
+
   atributo: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     width: '100%',
-    marginBottom: 10,
+    marginBottom: 12,
+    gap: 8,
   },
-  nomeAtributo: {
+
+  textoAtributo: {
     color: '#fffaf2',
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: '600',
+    flexShrink: 1,
   },
+
   controles: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
+
+  botao: {
+    backgroundColor: '#0d2e26',
+    width: 34,
+    height: 34,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#396b57',
+  },
+
+  textoBotao: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fffaf2',
+  },
+
   valorAtributo: {
     color: '#fffaf2',
+    fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
-    minWidth: 20,
+    minWidth: 22,
   },
-  espaco: {
-    marginLeft: '10%',
+
+  linhaDerivado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 9,
+    borderBottomWidth: 1,
+    borderBottomColor: '#193a2e',
+  },
+
+  textoDerivado: {
+    color: '#c2d5c9',
+    fontSize: 14,
+  },
+
+  valorDerivado: {
+    color: '#fffaf2',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
+  separador: {
+    height: 1,
+    backgroundColor: '#396b57',
+    marginVertical: 12,
+  },
+
+  pontos: {
+    color: '#c5dfce',
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginBottom: 14,
+  },
+
+  botaoSalvar: {
+    backgroundColor: '#194b37',
+    borderWidth: 1,
+    borderColor: '#4b8767',
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 46,
+  },
+
+  textoSalvar: {
+    color: '#fffaf2',
+    fontSize: 15,
+    fontWeight: 'bold',
   },
 });
-export default function App() {
+
+export default function App({ navigation }) {
   const [carne, setCarne] = useState(0);
   const [forca, setForca] = useState(0);
   const [prontidao, setProntidao] = useState(0);
@@ -101,37 +190,103 @@ export default function App() {
   const maxDeterminacao = 10;
   const maxMente = 10;
 
-  async function cadastrarFicha() {
-    console.log("Entrou na Função")
-    try {
-      const resposta = await fetch('http://172.20.91.114:3000/cadastrarFicha', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ carne, forca, prontidao, determinacao, mente, coragem, dor, folego, protecao, velocidade }),
-      });
 
-      const dados = await resposta.json();
+async function cadastrarFicha() {
+  try {
+    // Recupera o usuário logado
+    const usuarioSalvo = await AsyncStorage.getItem('usuarioLogado');
 
-      Alert.alert(dados.mensagem);
-      setCarne('');
-      setForca('');
-      setProntidao('');
-      setDeterminacao('');
-      setMente('');
-      } catch (erro) {
-      Alert.alert('Erro ao cadastrar usuário');
+    if (!usuarioSalvo) {
+      Alert.alert('Erro', 'Você precisa estar logado para criar uma ficha.');
+      return;
     }
-  }
 
+    const usuario = JSON.parse(usuarioSalvo);
+    const usuarioId = Number(usuario.id);
+
+    if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
+      Alert.alert('Erro', 'Não foi possível identificar o usuário logado.');
+      return;
+    }
+
+    // Envia os dados para o backend
+    const resposta = await fetch('http://localhost:3000/cadastrarFicha', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        carne,
+        forca,
+        prontidao,
+        determinacao,
+        mente,
+        coragem,
+        dor,
+        folego,
+        protecao,
+        velocidade,
+        maxCarne,
+        maxForca,
+        maxProntidao,
+        maxDeterminacao,
+        maxMente,
+        usuarioId,
+      }),
+    });
+
+    const dados = await resposta.json();
+
+    console.log('Resposta do backend:', dados);
+    console.log('Status HTTP:', resposta.status);
+
+    if (!resposta.ok) {
+      throw new Error(dados.mensagem || 'Erro ao cadastrar ficha.');
+    }
+
+    if (dados.fichaId == null) {
+      throw new Error('O servidor não retornou fichaId.');
+    }
+
+    console.log('ID da ficha criada:', dados.fichaId);
+
+    if (!navigation) {
+      throw new Error('O objeto navigation não está disponível.');
+    }
+
+    // Navega para a próxima etapa
+    navigation.navigate('Ficha2', {
+      fichaId: dados.fichaId,
+      carne,
+      determinacao,
+      mente,
+    });
+
+    console.log('Navegação para Ficha2 solicitada.');
+
+  } catch (erro) {
+    console.error('Erro ao cadastrar ficha:', erro);
+
+    Alert.alert(
+      'Erro',
+      erro.message || 'Não foi possível cadastrar a ficha.'
+    );
+  }
+}
 
   return (
-    <ScrollView style={styles.geral}>
+    <ScrollView
+      style={styles.geral}
+      contentContainerStyle={styles.conteudo}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.cabecalho}></View>
+
       <View style={styles.container}>
         <View style={styles.card1}>
+          <Text style={styles.tituloCard}>Atributos</Text>
           <View style={styles.atributo}>
-            <Text style={styles.nomeAtributo}>Carne:</Text>
+            <Text style={styles.textoAtributo}>Carne:</Text>
 
             <View style={styles.controles}>
               <TouchableOpacity
@@ -143,7 +298,7 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>+</Text>
+                <Text style={styles.textoBotao}>+</Text>
               </TouchableOpacity>
 
               <Text style={styles.valorAtributo}>{carne}</Text>
@@ -157,13 +312,13 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>-</Text>
+                <Text style={styles.textoBotao}>-</Text>
               </TouchableOpacity>
             </View>
           </View>
 
           <View style={styles.atributo}>
-            <Text style={styles.nomeAtributo}>Força:</Text>
+            <Text style={styles.textoAtributo}>Força:</Text>
 
             <View style={styles.controles}>
               <TouchableOpacity
@@ -175,7 +330,7 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>+</Text>
+                <Text style={styles.textoBotao}>+</Text>
               </TouchableOpacity>
 
               <Text style={styles.valorAtributo}>{forca}</Text>
@@ -189,13 +344,13 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>-</Text>
+                <Text style={styles.textoBotao}>-</Text>
               </TouchableOpacity>
             </View>
           </View>
 
           <View style={styles.atributo}>
-            <Text style={styles.nomeAtributo}>Prontidão:</Text>
+            <Text style={styles.textoAtributo}>Prontidão:</Text>
 
             <View style={styles.controles}>
               <TouchableOpacity
@@ -207,7 +362,7 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>+</Text>
+                <Text style={styles.textoBotao}>+</Text>
               </TouchableOpacity>
 
               <Text style={styles.valorAtributo}>{prontidao}</Text>
@@ -221,13 +376,13 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>-</Text>
+                <Text style={styles.textoBotao}>-</Text>
               </TouchableOpacity>
             </View>
           </View>
 
           <View style={styles.atributo}>
-            <Text style={styles.nomeAtributo}>Determinação:</Text>
+            <Text style={styles.textoAtributo}>Determinação:</Text>
 
             <View style={styles.controles}>
               <TouchableOpacity
@@ -239,7 +394,7 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>+</Text>
+                <Text style={styles.textoBotao}>+</Text>
               </TouchableOpacity>
 
               <Text style={styles.valorAtributo}>{determinacao}</Text>
@@ -253,13 +408,13 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>-</Text>
+                <Text style={styles.textoBotao}>-</Text>
               </TouchableOpacity>
             </View>
           </View>
 
           <View style={styles.atributo}>
-            <Text style={styles.nomeAtributo}>Mente:</Text>
+            <Text style={styles.textoAtributo}>Mente:</Text>
 
             <View style={styles.controles}>
               <TouchableOpacity
@@ -271,7 +426,7 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>+</Text>
+                <Text style={styles.textoBotao}>+</Text>
               </TouchableOpacity>
 
               <Text style={styles.valorAtributo}>{mente}</Text>
@@ -285,25 +440,52 @@ export default function App() {
                 }}
                 style={styles.botao}
               >
-                <Text style={styles.texto1}>-</Text>
+                <Text style={styles.textoBotao}>-</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
 
         <View style={styles.card2}>
-          <Text style={styles.texto1}>Coragem: {coragem}</Text>
-          <Text style={styles.texto1}>Dor: {dor}</Text>
-          <Text style={styles.texto1}>Fôlego: {folego}</Text>
-          <Text style={styles.texto1}>Proteção: {protecao}</Text>
-          <Text style={styles.texto1}>Velocidade: {velocidade}</Text>
-          <Text style={styles.texto1}>Pontos: {pontoAtributo}</Text>
-          <TouchableOpacity style={styles.botao} onPress={cadastrarFicha}>
-          <Text style={styles.textoBotao}>Cadastrar</Text>
-        </TouchableOpacity>
+          <Text style={styles.tituloCard}>Aspectos Derivados</Text>
+
+          <View style={styles.linhaDerivado}>
+            <Text style={styles.textoDerivado}>Coragem</Text>
+            <Text style={styles.valorDerivado}>{coragem}</Text>
+          </View>
+
+          <View style={styles.linhaDerivado}>
+            <Text style={styles.textoDerivado}>Dor</Text>
+            <Text style={styles.valorDerivado}>{dor}</Text>
+          </View>
+
+          <View style={styles.linhaDerivado}>
+            <Text style={styles.textoDerivado}>Fôlego</Text>
+            <Text style={styles.valorDerivado}>{folego}</Text>
+          </View>
+
+          <View style={styles.linhaDerivado}>
+            <Text style={styles.textoDerivado}>Proteção</Text>
+            <Text style={styles.valorDerivado}>{protecao}</Text>
+          </View>
+
+          <View style={styles.linhaDerivado}>
+            <Text style={styles.textoDerivado}>Velocidade</Text>
+            <Text style={styles.valorDerivado}>{velocidade}</Text>
+          </View>
+
+          <View style={styles.separador} />
+
+          <Text style={styles.pontos}>Pontos disponíveis: {pontoAtributo}</Text>
+
+          <TouchableOpacity
+            style={styles.botaoSalvar}
+            onPress={cadastrarFicha}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.textoSalvar}>Continuar →</Text>
+          </TouchableOpacity>
         </View>
-
-
       </View>
     </ScrollView>
   );

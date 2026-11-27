@@ -7,111 +7,163 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 
+const styles = StyleSheet.create({
+  geral: {
+    flex: 1,
+    backgroundColor: '#030b04',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  conteudo: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
+
+  card: {
+    width: '90%',
+    maxWidth: 500,
+    backgroundColor: '#081d18',
+    borderWidth: 1,
+    borderColor: '#0d2e26',
+    borderRadius: 8,
+    padding: 24,
+  },
+
+  titulo: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#fffaf2',
+    textAlign: 'center',
+    marginBottom: 25,
+  },
+
+  label: {
+    color: '#a9c0b2',
+    fontSize: 15,
+    marginBottom: 7,
+    marginTop: 12,
+  },
+
+  input: {
+    width: '100%',
+    backgroundColor: '#030b04',
+    borderWidth: 1,
+    borderColor: '#285344',
+    borderRadius: 5,
+    padding: 13,
+    color: '#fffaf2',
+    fontSize: 16,
+  },
+
+  botao: {
+    backgroundColor: '#0d2e26',
+    borderWidth: 1,
+    borderColor: '#285344',
+    borderRadius: 5,
+    padding: 15,
+    marginTop: 25,
+    alignItems: 'center',
+  },
+
+  textoBotao: {
+    color: '#fffaf2',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+});
+
 export default function Cadastro({ navigation }) {
-  const [nome, setNome] = useState('');
-  const [email, setEmail] = useState('');
+  const [nick, setNick] = useState('');
   const [senha, setSenha] = useState('');
 
   async function cadastrarUsuario() {
+    if (!nick.trim() || !senha.trim()) {
+      Alert.alert('Atenção', 'Preencha o apelido e a senha.');
+      return;
+    }
+
     try {
-      const resposta = await fetch('http://172.20.90.185:3000/usuarios', {
+      const resposta = await fetch('http://localhost:3000/usuarios', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ nome, email, senha }),
+        body: JSON.stringify({
+          nick: nick.trim(),
+          senha,
+        }),
       });
 
       const dados = await resposta.json();
 
-      Alert.alert(dados.mensagem);
+      if (!resposta.ok) {
+        Alert.alert(
+          'Erro',
+          dados.mensagem || 'Não foi possível realizar o cadastro.'
+        );
+        return;
+      }
 
-      setNome('');
-      setEmail('');
+      Alert.alert(
+        'Cadastro realizado',
+        dados.mensagem || 'Usuário cadastrado com sucesso!'
+      );
+
+      setNick('');
       setSenha('');
+
+      navigation.navigate('login');
     } catch (erro) {
-      Alert.alert('Erro ao cadastrar usuário');
+      console.error('Erro ao cadastrar:', erro);
+      Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
     }
   }
 
-  const styles = StyleSheet.create({
-    geral: {
-      flex: 1,
-      padding: 20,
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: '#280704',
-    },
-    card: {
-      backgroundColor: '#931b0f',
-      borderWidth: 2,
-      borderColor: '#5c0607',
-      borderRadius: 5,
-      padding: 10,
-    },
-    texto1: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      marginBottom: 20,
-      color: '#eda21b',
-    },
-    input: {
-      borderWidth: 1,
-      marginBottom: 10,
-      padding: 10,
-      borderRadius: 5,
-      borderColor: '#5c0607',
-      color: '#fff4e3',
-    },
-    botao: {
-      backgroundColor: '#282828',
-      padding: 12,
-      borderRadius: 5,
-      margin: '1%',
-      marginTop: 10,
-      width: '100%',
-      height: '10%',
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    textoBotao: {
-      color: '#eda21b',
-      fontWeight: 'bold',
-      textAlign: 'center',
-    },
-  });
-
   return (
-    <View style={styles.geral}>
-      <View style={styles.card}>
-        <Text style={styles.texto1}>Cadastro de Usuário</Text>
+    <KeyboardAvoidingView
+      style={styles.geral}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.conteudo}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.card}>
+          <Text style={styles.titulo}>Cadastro de Usuário</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Nome"
-          value={nome}
-          onChangeText={setNome}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Senha"
-          value={senha}
-          onChangeText={setSenha}
-          secureTextEntry
-        />
-        <TouchableOpacity style={styles.botao} onPress={cadastrarUsuario}>
-          <Text style={styles.textoBotao}>Cadastrar</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+          <Text style={styles.label}>Apelido</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Digite seu apelido"
+            placeholderTextColor="#71877a"
+            value={nick}
+            onChangeText={setNick}
+            autoCapitalize="none"
+          />
+
+          <Text style={styles.label}>Senha</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Digite sua senha"
+            placeholderTextColor="#71877a"
+            value={senha}
+            onChangeText={setSenha}
+            secureTextEntry
+          />
+
+          <TouchableOpacity style={styles.botao} onPress={cadastrarUsuario}>
+            <Text style={styles.textoBotao}>Cadastrar</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
